@@ -40,6 +40,7 @@ class Node(Serializable):
 
         """
         super().__init__()
+        self._evaluating = False
         self._title = title
         self.scene = scene
 
@@ -342,9 +343,8 @@ class Node(Serializable):
         :param new_value: ``True`` if children and descendants should be `Dirty`. ``False`` if you want to un-dirty children and descendants
         :type new_value: ``bool``
         """
-        for other_node in self.getChildrenNodes():
-            other_node.markDirty(new_value)
-            other_node.markDescendantsDirty(new_value)
+        for node in self.getDescendantNodes():
+            node.markDirty(new_value)
 
     def isInvalid(self) -> bool:
         """Is this node marked as `Invalid`?
@@ -390,9 +390,8 @@ class Node(Serializable):
         :param new_value: ``True`` if children and descendants should be `Invalid`. ``False`` if you want to make children and descendants valid
         :type new_value: ``bool``
         """
-        for other_node in self.getChildrenNodes():
-            other_node.markInvalid(new_value)
-            other_node.markDescendantsInvalid(new_value)
+        for node in self.getDescendantNodes():
+            node.markInvalid(new_value)
 
     def eval(self, index=0):
         """Evaluate this `Node`. This is supposed to be overridden. See :ref:`evaluation` for more"""
@@ -403,10 +402,23 @@ class Node(Serializable):
     def evalChildren(self):
         """Evaluate all children of this `Node`"""
         for node in self.getChildrenNodes():
-            node.eval()
+            if not node._evaluating:
+                node.eval()
 
 
     # traversing nodes functions
+
+    def getDescendantNodes(self):
+        """Visit each downstream data node once, even in a cyclic graph."""
+        visited = {self}
+        remaining = list(reversed(self.getChildrenNodes()))
+        while remaining:
+            node = remaining.pop()
+            if node in visited:
+                continue
+            visited.add(node)
+            yield node
+            remaining.extend(reversed(node.getChildrenNodes()))
 
     def getChildrenNodes(self) -> 'List[Node]':
         """Return children reached by data dependencies, excluding trigger feedback."""

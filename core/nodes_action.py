@@ -42,6 +42,8 @@ class PulseNode(FCNNodeModel):
 
 
 class ActionNode(PulseNode):
+    active_action = None
+
     def __init__(self, scene):
         self.running = False
         super().__init__(scene, [("Trigger", False)], [("Finished", True)])
@@ -72,13 +74,21 @@ class ActionNode(PulseNode):
             progress = self.content.progress
             progress.setToolTip("")
             progress.setRange(0, 0)
-            stopped = self.perform()
-            self.publish_pulse(stopped=bool(stopped))
+            if ActionNode.active_action is not None:
+                raise RuntimeError("Another Chrono action is already running.")
+            ActionNode.active_action = self
+            try:
+                stopped = self.perform()
+            finally:
+                ActionNode.active_action = None
+            if self in self.scene.nodes:
+                self.publish_pulse(stopped=bool(stopped))
         except Exception as exc:
-            if self.content.progress.maximum() == 0:
-                self.content.progress.setRange(0, 100)
-                self.content.progress.setValue(0)
-            self.show_status("Failed. See the tooltip or Report View.", str(exc))
+            if self in self.scene.nodes:
+                if self.content.progress.maximum() == 0:
+                    self.content.progress.setRange(0, 100)
+                    self.content.progress.setValue(0)
+                self.show_status("Failed. See the tooltip or Report View.", str(exc))
             App.Console.PrintError(f"Nodes {self.op_title}: {exc}\n")
         finally:
             self.running = False

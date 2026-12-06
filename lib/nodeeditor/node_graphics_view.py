@@ -2,7 +2,7 @@
 """
 A module containing `Graphics View` for NodeEditor
 """
-from qtpy.QtWidgets import QGraphicsView, QApplication
+from qtpy.QtWidgets import QAbstractScrollArea, QApplication, QGraphicsProxyWidget, QGraphicsView
 from qtpy.QtCore import Signal, QPoint, Qt, QEvent, QPointF, QRectF
 from qtpy.QtGui import QPainter, QDragEnterEvent, QDropEvent, QMouseEvent, QKeyEvent, QWheelEvent
 
@@ -531,7 +531,19 @@ class QDMGraphicsView(QGraphicsView):
 
 
     def wheelEvent(self, event: QWheelEvent):
-        """overridden Qt's ``wheelEvent``. This handles zooming"""
+        """Scroll embedded widgets under the pointer and zoom the graph elsewhere."""
+        position = event.position().toPoint() if hasattr(event, "position") else event.pos()
+        item = self.itemAt(position)
+        if isinstance(item, QGraphicsProxyWidget) and not event.modifiers() & Qt.ControlModifier:
+            local = item.mapFromScene(self.mapToScene(position)).toPoint()
+            root = item.widget()
+            widget = root.childAt(local) if root is not None else None
+            while widget is not None:
+                if isinstance(widget, QAbstractScrollArea):
+                    super().wheelEvent(event)
+                    return
+                widget = widget.parentWidget()
+
         # calculate our zoom Factor
         zoomOutFactor = 1 / self.zoomInFactor
 

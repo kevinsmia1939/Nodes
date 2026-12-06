@@ -17,6 +17,7 @@ from nodeeditor.node_edge import Edge
 from nodeeditor.utils import dumpException, pp
 from nodeeditor.node_edge_validators import (  # Enabling edge validators
     edge_cannot_connect_two_outputs_or_two_inputs,
+    edge_cannot_create_data_cycle,
     edge_cannot_connect_input_and_output_of_same_node,
 )
 
@@ -29,6 +30,7 @@ from core.nodes_graph_history import graph_path, recent_graphs, remember_graph
 
 Edge.registerEdgeValidator(edge_cannot_connect_two_outputs_or_two_inputs)
 Edge.registerEdgeValidator(edge_cannot_connect_input_and_output_of_same_node)
+Edge.registerEdgeValidator(edge_cannot_create_data_cycle)
 
 
 DEBUG = False

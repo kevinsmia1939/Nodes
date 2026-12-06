@@ -1,4 +1,5 @@
 from collections import Counter
+from functools import partial
 
 import FreeCAD as App
 from qtpy.QtCore import Qt
@@ -58,6 +59,7 @@ class Folder(FCNNodeModel):
         self.folder_name = None
         super().__init__(scene, [("Trigger", False)], [("Contents", True)])
         self.inputs[0].trigger_callback = self.receive_trigger
+        self.inputs[0].preview_callback = partial(self.refresh_contents, preview=True)
         self.grNode.resize(325, 115)
         for socket in self.inputs + self.outputs:
             socket.setSocketPosition()
@@ -65,8 +67,16 @@ class Folder(FCNNodeModel):
 
     def receive_trigger(self, pulse):
         if pulse is True or isinstance(pulse, TriggerPulse):
+            self.refresh_contents(preview=isinstance(pulse, TriggerPulse) and pulse.stopped)
+
+    def refresh_contents(self, *, preview=False):
+        previous = getattr(self.scene, "suppress_triggers", False)
+        self.scene.suppress_triggers = previous or preview
+        try:
             self.markDirty()
             self.eval()
+        finally:
+            self.scene.suppress_triggers = previous
 
     def getSocketPosition(self, index, position, num_out_of=1):
         x, _ = super().getSocketPosition(index, position, num_out_of)

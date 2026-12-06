@@ -1,6 +1,7 @@
+import FreeCAD as App
 import Part
 
-from qtpy.QtWidgets import QLabel
+from qtpy.QtWidgets import QCheckBox, QLabel
 
 from core.nodes_base_node import FCNNode, FCNNodeContentView
 from core.nodes_conf import register_node
@@ -167,6 +168,21 @@ class VolumeContent(FCNNodeContentView):
         super().fill_content_layout()
         self.volume = QLabel("—", self)
         self.layout.addRow(self.volume)
+        self.volume.show()
+        self.empty_as_zero = QCheckBox("Empty volume = 0", self)
+        self.empty_as_zero.toggled.connect(self.node.onInputChanged)
+        self.layout.addRow(self.empty_as_zero)
+        self.empty_as_zero.show()
+
+    def serialize(self):
+        data = super().serialize()
+        data["empty_as_zero"] = self.empty_as_zero.isChecked()
+        return data
+
+    def deserialize(self, data, hashmap=None, restore_id=True):
+        result = super().deserialize(data, hashmap, restore_id)
+        self.empty_as_zero.setChecked(data.get("empty_as_zero", False))
+        return result
 
 
 @register_node
@@ -181,17 +197,23 @@ class ShapeVolume(FCNNode):
         super().__init__(
             scene,
             inputs_init_list=[(0, "Shape", 0, None, False, ("shape",))],
-            outputs_init_list=[(0, "mm³", 0, None, True, ("float",))],
-            width=180,
+            outputs_init_list=[
+                (0, "mm³", 0, None, True, ("float",)),
+                (0, "Volume with unit", 0, None, True, ("quantity",)),
+            ],
+            width=215,
         )
 
     def eval_operation(self, sockets_input_data):
         self.content.volume.setText("—")
         shapes = list(flatten(sockets_input_data[0]))
         if not shapes:
-            return [[]]
-        if len(shapes) != 1:
+            if not (self.content.empty_as_zero.isChecked() and self.inputs[0].hasAnyEdge()):
+                return [[], []]
+            volume = 0.0
+        elif len(shapes) == 1:
+            volume = shapes[0].Volume
+        else:
             raise ValueError("Shape Volume expects one shape. Fuse multiple shapes first.")
-        volume = shapes[0].Volume
         self.content.volume.setText(f"{volume:.9g} mm³")
-        return [[volume]]
+        return [[volume], [App.Units.Quantity(volume, App.Units.Unit("mm^3"))]]

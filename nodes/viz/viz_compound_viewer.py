@@ -59,9 +59,11 @@ class CompoundViewer(FCNNodeModel):
         shapes = list(flatten(sockets_input_data[0]))
 
         if hasattr(Gui, "ActiveDocument"):
-            if len(shapes) > 0:
-                comp = Part.makeCompound(shapes)
-                self.fc_obj.Shape = comp
-                App.activeDocument().recompute()
+            if shapes:
+                self.fc_obj.Shape = Part.makeCompound(shapes)
+                self.fc_obj.Document.recompute()
+            elif not self.fc_obj.Shape.isNull():
+                self.fc_obj.Shape = Part.Shape()
+                self.fc_obj.Document.recompute()
 
         return [sockets_input_data[0]]

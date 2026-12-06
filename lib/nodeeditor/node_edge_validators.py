@@ -66,3 +66,15 @@ def edge_cannot_connect_input_and_output_of_different_type(input: 'Socket', outp
         return False
 
     return True
+
+
+def edge_cannot_create_data_cycle(first: 'Socket', second: 'Socket') -> bool:
+    """Allow trigger feedback while rejecting circular data dependencies."""
+    target, source = (first, second) if first.is_input else (second, first)
+    if getattr(target, "trigger_callback", None):
+        return True
+    if source.node in target.node.getDescendantNodes():
+        print(f"Circular data connection from {source.node.title} to {target.node.title}. "
+              "Use trigger inputs for feedback.")
+        return False
+    return True

@@ -22,12 +22,38 @@
 #
 #
 ###################################################################################
+import FreeCAD as App
 import awkward as ak
 
 from core.nodes_conf import register_node
 from core.nodes_default_node import FCNNodeModel
 
 from nodes_locator import icon
+
+
+def index_leaves(values, leaves):
+    """Build a numeric tree that Awkward can broadcast without losing quantities."""
+    if isinstance(values, (list, tuple)):
+        return [index_leaves(value, leaves) for value in values]
+    if values is None:
+        return None
+    leaves.append(values)
+    return len(leaves) - 1
+
+
+def divide_broadcast(left, right, leaves, dimensionless):
+    if left is None or right is None:
+        return None
+    if isinstance(left, list):
+        return [divide_broadcast(a, b, leaves, dimensionless) for a, b in zip(left, right)]
+    a, b = leaves[left], leaves[right]
+    quantity = App.Units.Quantity
+    if not isinstance(a, quantity) and not isinstance(b, quantity):
+        return a / b
+    a = a if isinstance(a, quantity) else quantity(a)
+    b = b if isinstance(b, quantity) else quantity(b)
+    result = a / b
+    return result.Value if result.Unit == dimensionless else result
 
 
 @register_node
@@ -44,11 +70,15 @@ class Div(FCNNodeModel):
                          outputs_init_list=[("Out", True)])
 
     def eval_operation(self, sockets_input_data: list) -> list:
-        # Get socket inputs
-        a_input = ak.Array(sockets_input_data[0] if len(sockets_input_data[0]) > 0 else [0])
-        b_input = ak.Array(sockets_input_data[1] if len(sockets_input_data[1]) > 0 else [1])
+        a_input, b_input = sockets_input_data
+        a_input = a_input or [0]
+        b_input = b_input or [1]
+        leaves = []
+        a_indices = index_leaves(a_input, leaves)
+        b_indices = index_leaves(b_input, leaves)
+        if not any(isinstance(value, App.Units.Quantity) for value in leaves):
+            return [(ak.Array(a_input) / ak.Array(b_input)).tolist()]
 
-        # Broadcast and calculate result
-        res = a_input / b_input
-
-        return [res.tolist()]
+        left, right = ak.broadcast_arrays(ak.Array(a_indices), ak.Array(b_indices))
+        result = divide_broadcast(left.tolist(), right.tolist(), leaves, App.Units.Unit())
+        return [result]

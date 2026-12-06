@@ -292,6 +292,9 @@ class FCNNodeModel(Node):
             if DEBUG:
                 print("_> returning cached %s output_data_cache:" % self.__class__.__name__, self.output_data_cache)
             return self.output_data_cache[index]
+        if self._evaluating:
+            raise ValueError(f"Circular data connection at {self.title}. Use trigger inputs for feedback.")
+        self._evaluating = True
         try:
             # Run new evaluation and return the desired output socket (index)
             return self.eval_primer()[index]
@@ -304,6 +307,8 @@ class FCNNodeModel(Node):
             self.markInvalid()
             self.grNode.setToolTip(str(e))
             dumpException(e)
+        finally:
+            self._evaluating = False
 
     def eval_primer(self) -> list:
         """Prepares the evaluation of the output sockets
@@ -329,8 +334,10 @@ class FCNNodeModel(Node):
                     other_socket_node: Node = other_socket.node
                     other_socket_index: int = other_socket.index
                     other_socket_value_list: list = other_socket_node.eval(other_socket_index)
-                    if other_socket_value_list is None and getattr(socket, "accepts_missing_output", False):
-                        continue
+                    if other_socket_value_list is None:
+                        if getattr(socket, "accepts_missing_output", False):
+                            continue
+                        raise ValueError(f"No output from {other_socket_node.title}.")
                     for other_socket_value in other_socket_value_list:
                         socket_input_data.append(other_socket_value)
             self.sockets_input_data.append(socket_input_data)

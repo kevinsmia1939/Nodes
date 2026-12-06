@@ -6,8 +6,8 @@
         {
             "id": 16,
             "title": "Trigger",
-            "pos_x": -977.5,
-            "pos_y": -235.5,
+            "pos_x": -1210.5,
+            "pos_y": -357.5,
             "inputs": [],
             "outputs": [
                 {
@@ -23,9 +23,9 @@
         },
         {
             "id": 40,
-            "title": "Array",
-            "pos_x": -691.0,
-            "pos_y": -171.0,
+            "title": "Array Grid",
+            "pos_x": -1007.0,
+            "pos_y": -349.0,
             "inputs": [
                 {
                     "id": 41,
@@ -37,24 +37,32 @@
             ],
             "outputs": [
                 {
-                    "id": 42,
+                    "id": 140376016312305,
                     "index": 0,
                     "multi_edges": true,
                     "position": 5,
                     "socket_type": 6
                 },
                 {
-                    "id": 43,
+                    "id": 42,
                     "index": 1,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                },
+                {
+                    "id": 43,
+                    "index": 2,
                     "multi_edges": true,
                     "position": 5,
                     "socket_type": 6
                 }
             ],
             "content": {
-                "values": "[5]"
+                "outer": "[3,6,10,]",
+                "inner": "[1,2,3]"
             },
-            "op_code": "<class 'flow_array.Array'>"
+            "op_code": "<class 'flow_array.ArrayGrid'>"
         },
         {
             "id": 44,
@@ -187,10 +195,60 @@
             "op_code": "<class 'chrono_mesh.ChronoMesh'>"
         },
         {
+            "id": 140376016312307,
+            "title": "Retry",
+            "pos_x": 1129.375,
+            "pos_y": -418.90625,
+            "inputs": [
+                {
+                    "id": 140376016312308,
+                    "index": 0,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                },
+                {
+                    "id": 140376016312309,
+                    "index": 1,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                },
+                {
+                    "id": 140376016312310,
+                    "index": 2,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 140376016312311,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                },
+                {
+                    "id": 140376016312312,
+                    "index": 1,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                }
+            ],
+            "content": {
+                "target": 0.0,
+                "attempts": 3
+            },
+            "op_code": "<class 'flow_retry.Retry'>"
+        },
+        {
             "id": 2,
             "title": "Chrono Simulation",
-            "pos_x": 650.0,
-            "pos_y": -220.0,
+            "pos_x": 702.25,
+            "pos_y": -133.75,
             "inputs": [
                 {
                     "id": 21,
@@ -269,8 +327,8 @@
         {
             "id": 8,
             "title": "Boolean Fusion",
-            "pos_x": 121.79687500000023,
-            "pos_y": 246.40625,
+            "pos_x": 48.046875000000284,
+            "pos_y": 260.15625,
             "inputs": [
                 {
                     "id": 9,
@@ -294,37 +352,10 @@
             "is_collapsed": false
         },
         {
-            "id": 11,
-            "title": "Shape Volume",
-            "pos_x": 511.4062500000002,
-            "pos_y": 247.96875,
-            "inputs": [
-                {
-                    "id": 12,
-                    "index": 0,
-                    "multi_edges": false,
-                    "position": 3,
-                    "socket_type": 0
-                }
-            ],
-            "outputs": [
-                {
-                    "id": 13,
-                    "index": 0,
-                    "multi_edges": true,
-                    "position": 6,
-                    "socket_type": 0
-                }
-            ],
-            "content": {},
-            "op_code": "<class 'chrono_geometry.ShapeVolume'>",
-            "is_collapsed": false
-        },
-        {
             "id": 65,
             "title": "Output Ready",
-            "pos_x": 787.4531250000005,
-            "pos_y": 247.671875,
+            "pos_x": 1211.4531250000005,
+            "pos_y": 246.671875,
             "inputs": [
                 {
                     "id": 66,
@@ -356,8 +387,8 @@
         {
             "id": 140070505617392,
             "title": "CViewer",
-            "pos_x": 337.5,
-            "pos_y": 106.25,
+            "pos_x": 735.5,
+            "pos_y": 358.0,
             "inputs": [
                 {
                     "id": 140070505013776,
@@ -370,6 +401,335 @@
             "outputs": [],
             "content": {},
             "op_code": "<class 'viz_compound_viewer.CompoundViewer'>"
+        },
+        {
+            "id": 139755273115968,
+            "title": "Part",
+            "pos_x": -74.25,
+            "pos_y": 500.4999999999998,
+            "inputs": [
+                {
+                    "id": 139755274838160,
+                    "index": 0,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 1
+                },
+                {
+                    "id": 139755274838544,
+                    "index": 1,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 1
+                },
+                {
+                    "id": 139755274838352,
+                    "index": 2,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 1
+                },
+                {
+                    "id": 139755274838736,
+                    "index": 3,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 1
+                },
+                {
+                    "id": 139755274838928,
+                    "index": 4,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 1
+                },
+                {
+                    "id": 139755274839120,
+                    "index": 5,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 1
+                },
+                {
+                    "id": 139755274839312,
+                    "index": 6,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 1
+                },
+                {
+                    "id": 139755274839504,
+                    "index": 7,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 1
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 139756149014160,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                }
+            ],
+            "content": {},
+            "op_code": "<class 'scene_part.Part'>",
+            "part": "Cylinder003",
+            "properties": [
+                "Angle",
+                "AttachmentSupport",
+                "FirstAngle",
+                "Height",
+                "MapMode",
+                "Placement",
+                "Radius",
+                "SecondAngle"
+            ]
+        },
+        {
+            "id": 139755273117312,
+            "title": "Boolean Common",
+            "pos_x": 409.0,
+            "pos_y": 409.0,
+            "inputs": [
+                {
+                    "id": 139755273287296,
+                    "index": 0,
+                    "multi_edges": false,
+                    "position": 3,
+                    "socket_type": 0
+                },
+                {
+                    "id": 139755277330768,
+                    "index": 1,
+                    "multi_edges": false,
+                    "position": 3,
+                    "socket_type": 0
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 139755277331536,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 6,
+                    "socket_type": 0
+                }
+            ],
+            "content": {},
+            "op_code": "<class 'chrono_geometry.BooleanCommon'>",
+            "is_collapsed": false
+        },
+        {
+            "id": 139755275120592,
+            "title": "Shape Volume",
+            "pos_x": 696.0,
+            "pos_y": 460.0,
+            "inputs": [
+                {
+                    "id": 139755272956304,
+                    "index": 0,
+                    "multi_edges": false,
+                    "position": 3,
+                    "socket_type": 0
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 139755272951504,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 6,
+                    "socket_type": 0
+                },
+                {
+                    "id": 140070505617393,
+                    "index": 1,
+                    "multi_edges": true,
+                    "position": 6,
+                    "socket_type": 0
+                }
+            ],
+            "content": {
+                "empty_as_zero": true
+            },
+            "op_code": "<class 'chrono_geometry.ShapeVolume'>",
+            "is_collapsed": false
+        },
+        {
+            "id": 139756142122992,
+            "title": "Number",
+            "pos_x": 512.0,
+            "pos_y": 601.0,
+            "inputs": [],
+            "outputs": [
+                {
+                    "id": 139755860023184,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                }
+            ],
+            "content": {
+                "value": "212057.504"
+            },
+            "op_code": "<class 'number_number.Number'>"
+        },
+        {
+            "id": 139755273118320,
+            "title": "Unit",
+            "pos_x": 695.7265624999997,
+            "pos_y": 677.8593749999997,
+            "inputs": [
+                {
+                    "id": 139755276839952,
+                    "index": 0,
+                    "multi_edges": false,
+                    "position": 3,
+                    "socket_type": 0
+                },
+                {
+                    "id": 139755276840624,
+                    "index": 1,
+                    "multi_edges": false,
+                    "position": 3,
+                    "socket_type": 0
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 139755860856768,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 6,
+                    "socket_type": 0
+                }
+            ],
+            "content": {
+                "widget0": "1",
+                "widget1": "mm^3"
+            },
+            "op_code": "<class 'number_unit.Unit'>",
+            "is_collapsed": false
+        },
+        {
+            "id": 139755273122352,
+            "title": "Div",
+            "pos_x": 940.0,
+            "pos_y": 556.0,
+            "inputs": [
+                {
+                    "id": 139755860023760,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 2,
+                    "socket_type": 6
+                },
+                {
+                    "id": 139755860023952,
+                    "index": 1,
+                    "multi_edges": true,
+                    "position": 2,
+                    "socket_type": 6
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 139755860024144,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                }
+            ],
+            "content": {},
+            "op_code": "<class 'number_div.Div'>"
+        },
+        {
+            "id": 140376016312304,
+            "title": "String Display",
+            "pos_x": 1104.0,
+            "pos_y": 507.0,
+            "inputs": [
+                {
+                    "id": 140376013217120,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 3,
+                    "socket_type": 0
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 140376016312323,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 6,
+                    "socket_type": 0
+                }
+            ],
+            "content": {},
+            "op_code": "<class 'text_string_display.StringDisplay'>",
+            "is_collapsed": false
+        },
+        {
+            "id": 140376016312316,
+            "title": "Sweep Export",
+            "pos_x": 1480.0,
+            "pos_y": 516.0,
+            "inputs": [
+                {
+                    "id": 140376016312317,
+                    "index": 0,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                },
+                {
+                    "id": 140376016312318,
+                    "index": 1,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                },
+                {
+                    "id": 140376016312319,
+                    "index": 2,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                },
+                {
+                    "id": 140376016312320,
+                    "index": 3,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                },
+                {
+                    "id": 140376016312321,
+                    "index": 4,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 140376016312322,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                }
+            ],
+            "content": {
+                "directory": "/home/kevin/Dropbox/UAntwerp/PhD_thesis/FreeCAD_files/chrono_PBR/"
+            },
+            "op_code": "<class 'flow_stl_export.SweepExport'>"
         }
     ],
     "edges": [
@@ -378,18 +738,6 @@
             "edge_type": 2,
             "start": 17,
             "end": 41
-        },
-        {
-            "id": 61,
-            "edge_type": 2,
-            "start": 42,
-            "end": 46
-        },
-        {
-            "id": 62,
-            "edge_type": 2,
-            "start": 43,
-            "end": 50
         },
         {
             "id": 63,
@@ -401,7 +749,7 @@
             "id": 24,
             "edge_type": 2,
             "start": 20,
-            "end": 21
+            "end": 140376016312308
         },
         {
             "id": 31,
@@ -422,34 +770,142 @@
             "end": 9
         },
         {
-            "id": 15,
-            "edge_type": 2,
-            "start": 10,
-            "end": 12
-        },
-        {
-            "id": 69,
-            "edge_type": 2,
-            "start": 13,
-            "end": 66
-        },
-        {
             "id": 70,
             "edge_type": 2,
             "start": 22,
             "end": 67
         },
         {
-            "id": 140069716704656,
+            "id": 139755860301008,
             "edge_type": 2,
-            "start": 68,
+            "start": 10,
+            "end": 139755273287296
+        },
+        {
+            "id": 139755870061008,
+            "edge_type": 2,
+            "start": 139756149014160,
+            "end": 139755277330768
+        },
+        {
+            "id": 139755860345040,
+            "edge_type": 2,
+            "start": 139755277331536,
+            "end": 140070505013776
+        },
+        {
+            "id": 139755860353744,
+            "edge_type": 2,
+            "start": 22,
+            "end": 29
+        },
+        {
+            "id": 139755869377872,
+            "edge_type": 2,
+            "start": 139755277331536,
+            "end": 139755272956304
+        },
+        {
+            "id": 139755858379600,
+            "edge_type": 2,
+            "start": 139755272951504,
+            "end": 66
+        },
+        {
+            "id": 139755858610384,
+            "edge_type": 2,
+            "start": 139755860023184,
+            "end": 139755276839952
+        },
+        {
+            "id": 139755857220432,
+            "edge_type": 2,
+            "start": 140070505617393,
+            "end": 139755860023760
+        },
+        {
+            "id": 139755857587280,
+            "edge_type": 2,
+            "start": 139755860856768,
+            "end": 139755860023952
+        },
+        {
+            "id": 140375136008816,
+            "edge_type": 2,
+            "start": 139755860024144,
+            "end": 140376013217120
+        },
+        {
+            "id": 140376016312313,
+            "edge_type": 2,
+            "start": 140376016312311,
+            "end": 21
+        },
+        {
+            "id": 140376016312314,
+            "edge_type": 2,
+            "start": 22,
+            "end": 140376016312309
+        },
+        {
+            "id": 140376016312315,
+            "edge_type": 2,
+            "start": 139755272951504,
+            "end": 140376016312310
+        },
+        {
+            "id": 140376016312324,
+            "edge_type": 2,
+            "start": 140376016312312,
+            "end": 140376016312317
+        },
+        {
+            "id": 140376016312325,
+            "edge_type": 2,
+            "start": 139755277331536,
+            "end": 140376016312318
+        },
+        {
+            "id": 140376016312326,
+            "edge_type": 2,
+            "start": 53,
+            "end": 140376016312319
+        },
+        {
+            "id": 140376016312327,
+            "edge_type": 2,
+            "start": 52,
+            "end": 140376016312320
+        },
+        {
+            "id": 140376016312328,
+            "edge_type": 2,
+            "start": 140376016312323,
+            "end": 140376016312321
+        },
+        {
+            "id": 140375137125296,
+            "edge_type": 2,
+            "start": 140376016312322,
             "end": 41
         },
         {
-            "id": 140069714683344,
+            "id": 140376016312329,
             "edge_type": 2,
-            "start": 10,
-            "end": 140070505013776
+            "start": 140376016312305,
+            "end": 47
+        },
+        {
+            "id": 140376016312330,
+            "edge_type": 2,
+            "start": 42,
+            "end": 46
+        },
+        {
+            "id": 140376016312331,
+            "edge_type": 2,
+            "start": 43,
+            "end": 50
         }
     ]
 }
