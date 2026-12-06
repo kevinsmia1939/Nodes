@@ -38,12 +38,17 @@ class NodesWorkbench(Workbench):
     ToolTip = QT_TRANSLATE_NOOP("Nodes", "A visual scripting workbench or FreeCAD")
     Icon = locator.icon('nodes_wb_icon.svg')
 
-    def Initialize(self):
-        # FC needs lazy import at this point
-        from core.nodes_window import FCNWindow
+    window = None
 
-        # Prepare the window
-        self.window = FCNWindow()
+    def get_editor(self):
+        if self.window is None:
+            from core.nodes_window import FCNWindow
+            self.window = FCNWindow()
+        return self.window
+
+    def Initialize(self):
+        # Reuse an editor that may have been opened by the document observer.
+        self.get_editor()
 
         # command list
         import nodes_wb_commands
@@ -60,3 +65,9 @@ class NodesWorkbench(Workbench):
 
 
 Gui.addWorkbench(NodesWorkbench())
+
+from core.nodes_graph_history import GraphDocumentObserver
+from FreeCAD import addDocumentObserver
+
+nodes_graph_observer = GraphDocumentObserver()
+addDocumentObserver(nodes_graph_observer)

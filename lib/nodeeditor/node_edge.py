@@ -297,8 +297,13 @@ class Edge(Serializable):
 
     def deserialize(self, data:dict, hashmap:dict={}, restore_id:bool=True, *args, **kwargs) -> bool:
         if restore_id: self.id = data['id']
-        self.start_socket = hashmap[data['start']]
-        self.end_socket = hashmap[data['end']]
+        start_socket = hashmap[data['start']]
+        end_socket = hashmap[data['end']]
+        if start_socket is None or end_socket is None:
+            self.remove(silent=True)
+            return
+        self.start_socket = start_socket
+        self.end_socket = end_socket
         self.edge_type = data['edge_type']
 
 

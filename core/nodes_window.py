@@ -1,9 +1,15 @@
 import json
+import os
+
+import FreeCAD as App
 from fnmatch import fnmatch
 
 from qtpy.QtGui import QIcon, QKeySequence
-from qtpy.QtWidgets import QApplication, QMdiArea, QWidget, QDockWidget, QAction, QMessageBox, QFileDialog, QMenu
-from qtpy.QtCore import Qt
+from qtpy.QtWidgets import (
+    QAction, QApplication, QDockWidget, QFileDialog, QGraphicsProxyWidget, QLineEdit, QMdiArea, QMenu,
+    QMessageBox, QPlainTextEdit, QTextEdit, QWidget,
+)
+from qtpy.QtCore import QEvent, Qt
 from functools import partial
 
 from nodeeditor.node_editor_window import NodeEditorWindow
@@ -18,6 +24,7 @@ from core.nodes_base_node import FCNSocket
 from core.nodes_sub_window import FCNSubWindow
 from core.nodes_drag_listbox import QDMDragListbox
 from core.nodes_conf import NodesStore
+from core.nodes_graph_history import graph_path, recent_graphs, remember_graph
 
 
 Edge.registerEdgeValidator(edge_cannot_connect_two_outputs_or_two_inputs)
@@ -47,6 +54,7 @@ class FCNWindow(NodeEditorWindow):
 
     # noinspection PyUnresolvedReferences
     def initUI(self):
+        self.graph_shortcuts = {}
         self.name_company = 'j8sr0230'
         self.name_product = 'Nodes'
         self.empty_icon = QIcon(".")
@@ -76,12 +84,82 @@ class FCNWindow(NodeEditorWindow):
         self.readSettings()
         self.setWindowTitle("Nodes")
 
+    def show_in_freecad(self, main_window):
+        mdi_area = main_window.centralWidget()
+        if not isinstance(mdi_area, QMdiArea):
+            mdi_area = main_window.findChild(QMdiArea)
+        if mdi_area is None:
+            self.show()
+            return
+
+        tab = next((window for window in mdi_area.subWindowList()
+                    if window.widget() is self), None)
+        if tab is None:
+            self.menuBar().setNativeMenuBar(False)
+            for action in self.findChildren(QAction):
+                shortcut = action.shortcut()
+                if not shortcut.isEmpty():
+                    action.setShortcutContext(Qt.WidgetWithChildrenShortcut)
+                    self.graph_shortcuts[shortcut.toString(QKeySequence.PortableText)] = action
+            QApplication.instance().installEventFilter(self)
+            tab = mdi_area.addSubWindow(self)
+            tab.setWindowTitle("Nodes")
+            tab.setWindowIcon(self.windowIcon())
+            tab.setAttribute(Qt.WA_DeleteOnClose, False)
+        self.show()
+        tab.showMaximized()
+        mdi_area.setActiveSubWindow(tab)
+
+    def eventFilter(self, watched, event):
+        # Resolve graph shortcuts before the host window handles the same keys.
+        if (event.type() in (QEvent.ShortcutOverride, QEvent.KeyPress)
+                and isinstance(watched, QWidget)
+                and (watched is self or self.isAncestorOf(watched))):
+            if hasattr(event, "keyCombination"):
+                key = QKeySequence(event.keyCombination())
+            else:
+                key = QKeySequence(event.key() | int(event.modifiers()))
+            action = self.graph_shortcuts.get(key.toString(QKeySequence.PortableText))
+            if action is not None and action.isEnabled():
+                text_actions = (self.actCut, self.actCopy, self.actPaste, self.actDelete,
+                                self.actUndo, self.actRedo)
+                field = self.focused_text_editor(watched) if action in text_actions else None
+                if field is not None:
+                    if event.type() == QEvent.ShortcutOverride:
+                        event.accept()
+                        return True
+                    if action is self.actPaste:
+                        field.paste()
+                        event.accept()
+                        return True
+                else:
+                    event.accept()
+                    if event.type() == QEvent.KeyPress:
+                        action.trigger()
+                    return True
+        return super().eventFilter(watched, event)
+
+    def focused_text_editor(self, watched=None):
+        text_widgets = (QLineEdit, QPlainTextEdit, QTextEdit)
+        if isinstance(watched, text_widgets):
+            return watched
+        editor = self.getCurrentNodeEditorWidget()
+        if editor is not None:
+            focus = editor.scene.grScene.focusItem()
+            if isinstance(focus, QGraphicsProxyWidget):
+                widget = focus.widget()
+                field = widget.focusWidget() if widget is not None else None
+                if isinstance(field, text_widgets):
+                    return field
+        return None
+
     def closeEvent(self, event):
         self.mdi_area.closeAllSubWindows()
-        if self.mdi_area.currentSubWindow():
+        if any(window.isVisible() for window in self.mdi_area.subWindowList()):
             event.ignore()
         else:
-            self.writeSettings()
+            if self.isWindow():
+                self.writeSettings()
             event.accept()
 
     def createActions(self):
@@ -120,27 +198,58 @@ class FCNWindow(NodeEditorWindow):
             dumpException(e)
 
     def onFileOpen(self):
-        file_names, file_filter = QFileDialog.getOpenFileNames(self, 'Open graph from file',
-                                                               self.getFileDialogDirectory(),
-                                                               self.getFileDialogFilter())
+        filenames, _ = QFileDialog.getOpenFileNames(
+            self, "Open graph from file", self.getFileDialogDirectory(), self.getFileDialogFilter())
+        for filename in filenames:
+            self.open_graph(filename)
+
+    def open_graph(self, filename):
+        filename = graph_path(filename)
+        document = App.ActiveDocument
+        for tab in self.mdi_area.subWindowList():
+            editor = tab.widget()
+            if editor.filename == filename and editor.graph_document == document:
+                self.mdi_area.setActiveSubWindow(tab)
+                remember_graph(filename, document)
+                return True
+
+        editor = FCNSubWindow()
         try:
-            for file_name in file_names:
-                if file_name:
-                    existing = self.find_mdi_child(file_name)
-                    if existing:
-                        self.mdi_area.setActiveSubWindow(existing)
-                    else:
-                        # we need to create new subWindow and open the file
-                        nodeeditor = FCNSubWindow()
-                        if nodeeditor.fileLoad(file_name):
-                            self.statusBar().showMessage("File %s loaded" % file_name, 5000)
-                            nodeeditor.setTitle()
-                            sub_wnd = self.create_mdi_child(nodeeditor)
-                            sub_wnd.show()
-                        else:
-                            nodeeditor.close()
-        except Exception as e:
-            dumpException(e)
+            loaded = editor.fileLoad(filename)
+        except (OSError, ValueError, RuntimeError) as exc:
+            App.Console.PrintError(f"Nodes: could not open {filename}: {exc}\n")
+            loaded = False
+        if not loaded:
+            editor.deleteLater()
+            return False
+        editor.setTitle()
+        tab = self.create_mdi_child(editor)
+        tab.show()
+        self.mdi_area.setActiveSubWindow(tab)
+        self.statusBar().showMessage(f"Loaded {os.path.basename(filename)}", 5000)
+        return True
+
+    def getFileDialogDirectory(self):
+        for path in recent_graphs():
+            directory = os.path.dirname(path)
+            if os.path.isdir(directory):
+                return directory
+        return super().getFileDialogDirectory()
+
+    def update_recent_menu(self):
+        self.recent_menu.clear()
+        for filename in recent_graphs():
+            label = os.path.basename(filename).replace("&", "&&")
+            if not os.path.isfile(filename):
+                label += " (missing)"
+            action = self.recent_menu.addAction(label)
+            action.setEnabled(os.path.isfile(filename))
+            action.setToolTip(filename)
+            action.setStatusTip(filename)
+            action.triggered.connect(lambda checked=False, path=filename: self.open_graph(path))
+
+        if not self.recent_menu.actions():
+            self.recent_menu.addAction("No recent graphs").setEnabled(False)
 
     # noinspection PyArgumentList
     def about(self):
@@ -153,6 +262,10 @@ class FCNWindow(NodeEditorWindow):
     # noinspection PyUnresolvedReferences
     def createMenus(self):
         super().createMenus()
+        self.recent_menu = QMenu("Open Recent", self.fileMenu)
+        self.recent_menu.setToolTipsVisible(True)
+        self.fileMenu.insertMenu(self.actSave, self.recent_menu)
+        self.recent_menu.aboutToShow.connect(self.update_recent_menu)
         self.window_menu = self.menuBar().addMenu("&Window")
         self.update_window_menu()
         self.window_menu.aboutToShow.connect(self.update_window_menu)
@@ -269,6 +382,7 @@ class FCNWindow(NodeEditorWindow):
     def create_mdi_child(self, child_widget=None):
         nodeeditor = child_widget if child_widget is not None else FCNSubWindow()
         sub_wnd = self.mdi_area.addSubWindow(nodeeditor)
+        sub_wnd.setAttribute(Qt.WA_DeleteOnClose)
         sub_wnd.setWindowIcon(self.empty_icon)
         # nodeeditor.scene.addItemSelectedListener(self.update_edit_menu)
         # nodeeditor.scene.addItemsDeselectedListener(self.update_edit_menu)
@@ -277,7 +391,8 @@ class FCNWindow(NodeEditorWindow):
         return sub_wnd
 
     def on_sub_wnd_close(self, widget, event):
-        existing = self.find_mdi_child(widget.filename)
+        existing = next(window for window in self.mdi_area.subWindowList()
+                        if window.widget() is widget)
         self.mdi_area.setActiveSubWindow(existing)
 
         if self.maybeSave():
@@ -317,19 +432,18 @@ class FCNWindow(NodeEditorWindow):
             QApplication.clipboard().setText(str_data)
 
     def onEditPaste(self):
-        """Handle Edit Paste from clipboard operation"""
-        if self.getCurrentNodeEditorWidget():
-            raw_data = QApplication.clipboard().text()
+        field = self.focused_text_editor()
+        if field is not None:
+            field.paste()
+            return
 
-            try:
-                data = json.loads(raw_data)
-            except ValueError as e:
-                print("Pasting of not valid json data!", e)
-                return
-
-            # check if the json data are correct
-            if 'nodes' not in data:
-                print("JSON does not contain any nodes!")
-                return
-
-            return self.getCurrentNodeEditorWidget().scene.clipboard.deserializeFromClipboard(data)
+        editor = self.getCurrentNodeEditorWidget()
+        if editor is None:
+            return
+        try:
+            data = json.loads(QApplication.clipboard().text())
+        except ValueError:
+            return
+        if (isinstance(data, dict) and isinstance(data.get("nodes"), list)
+                and isinstance(data.get("edges", []), list)):
+            return editor.scene.clipboard.deserializeFromClipboard(data)

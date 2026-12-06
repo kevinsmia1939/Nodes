@@ -1,3 +1,5 @@
+import FreeCAD as App
+
 from typing import Optional
 
 from qtpy.QtGui import QIcon, QPixmap
@@ -14,6 +16,7 @@ from nodeeditor.utils import dumpException
 
 from core.nodes_conf import NodesStore, LISTBOX_MIMETYPE
 from core.nodes_drag_listbox import QDMDragListbox
+from core.nodes_graph_history import graph_path, remember_graph
 
 DEBUG = False
 DEBUG_CONTEXT = False
@@ -25,6 +28,7 @@ class FCNSubWindow(NodeEditorWidget):
 
     def __init__(self):
         super().__init__()
+        self.graph_document = None
 
         self.setTitle()
 
@@ -50,21 +54,38 @@ class FCNSubWindow(NodeEditorWidget):
         return NodesStore.get_class_from_opcode(data['op_code'])
 
     def do_eval_outputs(self):
-        # eval all output nodes
-        for node in self.scene.nodes:
-            node.markDirty()
-            node.eval()
+        previous = getattr(self.scene, "suppress_triggers", False)
+        self.scene.suppress_triggers = True
+        try:
+            for node in self.scene.nodes:
+                node.markDirty()
+                node.eval()
+        finally:
+            self.scene.suppress_triggers = previous
 
     def on_history_restored(self):
         self.do_eval_outputs()
 
     def fileLoad(self, filename):
-        if super().fileLoad(filename):
+        self.scene.suppress_triggers = True
+        try:
+            if not super().fileLoad(graph_path(filename)):
+                return False
+            self.graph_document = App.ActiveDocument
             self.do_eval_outputs()
             for node in self.scene.nodes:
                 if hasattr(node, "update_content_status"):
-                    # If implemented
                     node.update_content_status()
+            remember_graph(self.filename, self.graph_document)
+            return True
+        finally:
+            self.scene.suppress_triggers = False
+
+    def fileSave(self, filename=None):
+        if super().fileSave(graph_path(filename) if filename else None):
+            if self.graph_document is None:
+                self.graph_document = App.ActiveDocument
+            remember_graph(self.filename, self.graph_document)
             return True
         return False
 

@@ -41,7 +41,7 @@ from math import floor
 
 from qtpy.QtGui import QImage, QTextOption
 from qtpy.QtCore import QRectF, Qt
-from qtpy.QtWidgets import QWidget, QFormLayout, QLabel, QLineEdit, QSlider, QComboBox, QPlainTextEdit, QSizePolicy
+from qtpy.QtWidgets import QWidget, QFormLayout, QLabel, QLineEdit, QSlider, QComboBox, QPlainTextEdit
 
 from nodeeditor.node_scene import Scene
 from nodeeditor.node_node import Node
@@ -99,9 +99,6 @@ class FCNSocketView(QDMGraphicsSocket):
 
         # Socket label setup
         self.label_widget: QLabel = QLabel(socket_label)
-        label_size_policy = self.label_widget.sizePolicy()
-        label_size_policy.setVerticalStretch(QSizePolicy.Fixed)
-        self.label_widget.setSizePolicy(label_size_policy)
 
         if self.socket.is_input:
             self.label_widget.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
@@ -110,9 +107,6 @@ class FCNSocketView(QDMGraphicsSocket):
 
         # Socket input widget setup
         self.input_widget: QWidget = self.__class__.Socket_Input_Widget_Classes[socket_input_index]()
-        input_size_policy = self.input_widget.sizePolicy()
-        input_size_policy.setVerticalStretch(QSizePolicy.Fixed)
-        self.input_widget.setSizePolicy(input_size_policy)
 
         if socket_input_index == 0:  # Empty
             pass
@@ -823,6 +817,9 @@ class FCNNode(Node):
         self.sockets_input_data: list = []  # Container for input data
         for socket in self.inputs:
             socket_input_data: list = []
+            if getattr(socket, "trigger_callback", None):
+                self.sockets_input_data.append(socket_input_data)
+                continue
             if socket.hasAnyEdge():
                 # From connected nodes
                 for edge in socket.edges:
@@ -869,6 +866,7 @@ class FCNNode(Node):
 
         self.markDescendantsDirty()
         self.evalChildren()
+        self.emit_boolean_outputs()
         if DEBUG:
             print("%s::__eval()" % self.__class__.__name__, "self.output_data_cache = ", self.output_data_cache)
         return sockets_output_data

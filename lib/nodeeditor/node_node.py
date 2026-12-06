@@ -360,8 +360,16 @@ class Node(Serializable):
         :param new_value: ``True`` if this `Node` should be `Invalid`. ``False`` if you want to make this `Node` valid
         :type new_value: ``bool``
         """
+        became_invalid = new_value and not self._is_invalid
         self._is_invalid = new_value
         if self._is_invalid: self.onMarkedInvalid()
+        if became_invalid:
+            for output in self.outputs:
+                for edge in list(output.edges):
+                    target = edge.getOtherSocket(output)
+                    missing = getattr(target, "result_missing_callback", None)
+                    if missing is not None:
+                        missing()
 
     def onMarkedInvalid(self):
         """Called when this `Node` has been marked as `Invalid`. This method is supposed to be overridden"""
@@ -401,20 +409,29 @@ class Node(Serializable):
     # traversing nodes functions
 
     def getChildrenNodes(self) -> 'List[Node]':
-        """
-        Retrieve all first-level children connected to this `Node` `Outputs`
+        """Return children reached by data dependencies, excluding trigger feedback."""
+        children = []
+        for output in self.outputs:
+            for edge in output.edges:
+                target = edge.getOtherSocket(output)
+                if target is not None and not getattr(target, "trigger_callback", None):
+                    children.append(target.node)
+        return children
 
-        :return: list of `Nodes` connected to this `Node` from all `Outputs`
-        :rtype: List[:class:`~nodeeditor.node_node.Node`]
-        """
-        if self.outputs == []: return []
-        other_nodes = []
-        for ix in range(len(self.outputs)):
-            for edge in self.outputs[ix].edges:
-                other_node = edge.getOtherSocket(self.outputs[ix]).node
-                other_nodes.append(other_node)
-        return other_nodes
+    def emit_trigger(self, output, value):
+        if getattr(self.scene, "suppress_triggers", False):
+            return
+        for edge in list(output.edges):
+            target = edge.getOtherSocket(output)
+            callback = getattr(target, "trigger_callback", None)
+            if callback is not None:
+                callback(value)
 
+    def emit_boolean_outputs(self):
+        for socket, values in zip(self.outputs, self.output_data_cache):
+            if (not getattr(socket, "is_trigger_output", False) and isinstance(values, (list, tuple))
+                    and len(values) == 1 and isinstance(values[0], bool)):
+                self.emit_trigger(socket, values[0])
 
     def getInput(self, index: int=0) -> ['Node', None]:
         """

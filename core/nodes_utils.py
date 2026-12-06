@@ -26,6 +26,10 @@ from collections.abc import Iterable
 import awkward as ak
 
 
+def is_document_folder(obj):
+    return obj.TypeId == "App::Part" or obj.isDerivedFrom("App::DocumentObjectGroup")
+
+
 def flatten(nested_list: Iterable) -> Iterable:
     """Flattens an arbitrary nested iterable.
 

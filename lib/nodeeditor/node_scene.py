@@ -373,6 +373,14 @@ class Scene(Serializable):
         ])
 
     def deserialize(self, data: dict, hashmap: dict={}, restore_id: bool=True, *args, **kwargs) -> bool:
+        previous = getattr(self, "suppress_triggers", False)
+        self.suppress_triggers = True
+        try:
+            return self._deserialize(data, hashmap, restore_id, *args, **kwargs)
+        finally:
+            self.suppress_triggers = previous
+
+    def _deserialize(self, data: dict, hashmap: dict={}, restore_id: bool=True, *args, **kwargs) -> bool:
         hashmap = {}
 
         if restore_id: self.id = data['id']

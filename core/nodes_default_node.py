@@ -71,7 +71,7 @@ class FCNSocketView(QDMGraphicsSocket):
 
         painter.setPen(self._color_label)
         fm: QFontMetrics = QFontMetrics(painter.font())
-        label_width: int = fm.width(self.socket.socket_label)
+        label_width: int = fm.horizontalAdvance(self.socket.socket_label)
         font_height: int = fm.height()
         y: int = (-font_height // 2) - 1
 
@@ -320,12 +320,17 @@ class FCNNodeModel(Node):
 
         for socket in self.inputs:
             socket_input_data: list = []
+            if getattr(socket, "trigger_callback", None):
+                self.sockets_input_data.append(socket_input_data)
+                continue
             if socket.hasAnyEdge():
                 for edge in socket.edges:
                     other_socket: Socket = edge.getOtherSocket(socket)
                     other_socket_node: Node = other_socket.node
                     other_socket_index: int = other_socket.index
                     other_socket_value_list: list = other_socket_node.eval(other_socket_index)
+                    if other_socket_value_list is None and getattr(socket, "accepts_missing_output", False):
+                        continue
                     for other_socket_value in other_socket_value_list:
                         socket_input_data.append(other_socket_value)
             self.sockets_input_data.append(socket_input_data)
@@ -337,6 +342,7 @@ class FCNNodeModel(Node):
         self.markInvalid(False)
         self.markDescendantsDirty()
         self.evalChildren()
+        self.emit_boolean_outputs()
 
         if DEBUG:
             print("%s::__eval()" % self.__class__.__name__, "self.output_data_cache = ", self.output_data_cache)

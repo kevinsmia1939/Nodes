@@ -1,0 +1,253 @@
+{
+    "id": 1,
+    "scene_width": 64000,
+    "scene_height": 64000,
+    "nodes": [
+        {
+            "id": 16,
+            "title": "Trigger",
+            "pos_x": -673.1249999999999,
+            "pos_y": -33.75000000000004,
+            "inputs": [],
+            "outputs": [
+                {
+                    "id": 17,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                }
+            ],
+            "content": {},
+            "op_code": "<class 'chrono_trigger.Trigger'>"
+        },
+        {
+            "id": 18,
+            "title": "Chrono Mesh",
+            "pos_x": -380.0,
+            "pos_y": -140.0,
+            "inputs": [
+                {
+                    "id": 19,
+                    "index": 0,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 20,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                }
+            ],
+            "content": {},
+            "op_code": "<class 'chrono_mesh.ChronoMesh'>"
+        },
+        {
+            "id": 2,
+            "title": "Chrono Simulation",
+            "pos_x": 40.0,
+            "pos_y": -90.0,
+            "inputs": [
+                {
+                    "id": 21,
+                    "index": 0,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 22,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                }
+            ],
+            "content": {},
+            "op_code": "<class 'chrono_simulation.ChronoSimulation'>"
+        },
+        {
+            "id": 25,
+            "title": "Folder",
+            "pos_x": 40.0,
+            "pos_y": 75.0,
+            "inputs": [
+                {
+                    "id": 26,
+                    "index": 0,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 27,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                }
+            ],
+            "content": {},
+            "op_code": "<class 'scene_folder.Folder'>",
+            "folder": "Emitter_Cylinder001_DynamicGroup"
+        },
+        {
+            "id": 28,
+            "title": "Folder",
+            "pos_x": 40.0,
+            "pos_y": 200.0,
+            "inputs": [
+                {
+                    "id": 29,
+                    "index": 0,
+                    "multi_edges": false,
+                    "position": 2,
+                    "socket_type": 6
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 30,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 5,
+                    "socket_type": 6
+                }
+            ],
+            "content": {},
+            "op_code": "<class 'scene_folder.Folder'>",
+            "folder": "Emitter_Cylinder001_FixedGroup"
+        },
+        {
+            "id": 8,
+            "title": "Boolean Fusion",
+            "pos_x": 457.0,
+            "pos_y": 109.0,
+            "inputs": [
+                {
+                    "id": 9,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 3,
+                    "socket_type": 0
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 10,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 6,
+                    "socket_type": 0
+                }
+            ],
+            "content": {},
+            "op_code": "<class 'chrono_geometry.BooleanFusion'>",
+            "is_collapsed": false
+        },
+        {
+            "id": 11,
+            "title": "Shape Volume",
+            "pos_x": 882.0,
+            "pos_y": 243.0,
+            "inputs": [
+                {
+                    "id": 12,
+                    "index": 0,
+                    "multi_edges": false,
+                    "position": 3,
+                    "socket_type": 0
+                }
+            ],
+            "outputs": [
+                {
+                    "id": 13,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 6,
+                    "socket_type": 0
+                }
+            ],
+            "content": {},
+            "op_code": "<class 'chrono_geometry.ShapeVolume'>",
+            "is_collapsed": false
+        },
+        {
+            "id": 140284742837072,
+            "title": "CViewer",
+            "pos_x": 735.0,
+            "pos_y": 59.0,
+            "inputs": [
+                {
+                    "id": 140285556976976,
+                    "index": 0,
+                    "multi_edges": true,
+                    "position": 2,
+                    "socket_type": 6
+                }
+            ],
+            "outputs": [],
+            "content": {},
+            "op_code": "<class 'viz_compound_viewer.CompoundViewer'>"
+        }
+    ],
+    "edges": [
+        {
+            "id": 23,
+            "edge_type": 2,
+            "start": 17,
+            "end": 19
+        },
+        {
+            "id": 24,
+            "edge_type": 2,
+            "start": 20,
+            "end": 21
+        },
+        {
+            "id": 31,
+            "edge_type": 2,
+            "start": 22,
+            "end": 26
+        },
+        {
+            "id": 32,
+            "edge_type": 2,
+            "start": 27,
+            "end": 9
+        },
+        {
+            "id": 33,
+            "edge_type": 2,
+            "start": 30,
+            "end": 9
+        },
+        {
+            "id": 15,
+            "edge_type": 2,
+            "start": 10,
+            "end": 12
+        },
+        {
+            "id": 140285556998496,
+            "edge_type": 2,
+            "start": 22,
+            "end": 29
+        },
+        {
+            "id": 140285546081872,
+            "edge_type": 2,
+            "start": 10,
+            "end": 140285556976976
+        }
+    ]
+}

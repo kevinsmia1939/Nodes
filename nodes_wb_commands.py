@@ -45,7 +45,7 @@ class Nodes_CommandShow:
 
     @staticmethod
     def Activated():
-        locator.get_nodes_workbench().window.show()
+        locator.get_nodes_workbench().get_editor().show_in_freecad(FreeCADGui.getMainWindow())
 
     @staticmethod
     def IsActive():
